@@ -1,0 +1,80 @@
+name: Anectico
+description: Upload source maps, register the release and comment on a pull request with the people its changes reach.
+author: Anectico
+branding:
+  icon: users
+  color: blue
+inputs:
+  api-key:
+    description: Anectico management API key for one project. Give pull requests a read-only key and releases a separate key. When it is empty the action does nothing and passes.
+    required: false
+  project:
+    description: Anectico project ID.
+    required: true
+  environment:
+    description: Exact environment to read for the pull request comment, for example production.
+    required: false
+  name:
+    description: Name of the app in the comment title. Set it when one pull request gets a comment for each of several apps.
+    required: false
+  root:
+    description: Folder of the app inside the repository. Only changed code files in it are matched to recorded files.
+    required: false
+  change-map:
+    description: JSON file that maps repository paths to the routes, events, properties and flags they serve.
+    required: false
+    default: .anectico/change-map.json
+  selectors:
+    description: JSON file of selectors that an earlier step wrote for this pull request, in the format of anectico change exposure --from-file.
+    required: false
+  window-hours:
+    description: Hours of past activity to read, from 1 to 168.
+    required: false
+    default: '168'
+  comment:
+    description: Set to false to write the result only to the job summary and the outputs.
+    required: false
+    default: 'true'
+  public-counts:
+    description: Set to true to show the numbers of people, accounts and records in the comment and job summary of a public repository. A private or internal repository always shows them.
+    required: false
+    default: 'false'
+  release:
+    description: Release to register. It must equal the release the SDK sends.
+    required: false
+  dist:
+    description: Distribution of the source maps. Set it only when the SDK sends one.
+    required: false
+  source-maps:
+    description: Folder the browser bundles are served from. Every source map in it is uploaded for the release.
+    required: false
+  deploy-at:
+    description: Deploy time of the release in RFC 3339. Omit it to register a release before its deploy.
+    required: false
+  cli-version:
+    description: Version of the Anectico CLI to install. Empty uses the CLI already on PATH, or installs the newest one.
+    required: false
+  fail-on-error:
+    description: Set to true to fail the step when Anectico or GitHub could not be reached or refused the request.
+    required: false
+    default: 'false'
+  github-token:
+    description: Token that lists the changed files and writes the comment. It needs pull-requests write.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  status:
+    description: ok, skipped or failed.
+  people:
+    description: Distinct people recorded on the surfaces that could be read. Empty when nothing could be read.
+  accounts:
+    description: Distinct accounts of those people. Empty when accounts were not read.
+  important-accounts:
+    description: Accounts among them that you marked important. Empty when that was not read.
+  complete:
+    description: true when every selected surface was read, so the people count is exact for its window.
+  source-maps-uploaded:
+    description: Number of source maps uploaded.
+runs:
+  using: node24
+  main: index.mjs
